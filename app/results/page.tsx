@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useGlobalStore } from '@/lib/store/globalStore';
 
 /**
  * Results Viewer UI
@@ -51,7 +52,9 @@ interface ComparisonSummary {
 }
 
 export default function ResultsPage() {
-  // Mock data - in real app, this would come from API or state management
+  // Get comparison results from Zustand store
+  const { comparisonResults, clearComparisonResults } = useGlobalStore();
+  
   const [results, setResults] = useState<{
     summary: ComparisonSummary;
     components: ComparisonResult[];
@@ -143,26 +146,24 @@ export default function ResultsPage() {
     }
   };
   
-  // Load real comparison results from localStorage on mount
-  React.useEffect(() => {
-    const storedResults = localStorage.getItem('comparisonResults');
-    if (storedResults) {
+  // Load real comparison results from Zustand store on mount
+  useEffect(() => {
+    if (comparisonResults) {
       try {
-        const parsedResults = JSON.parse(storedResults);
         // Transform API response to match our results format
-        if (parsedResults.success && parsedResults.summary && parsedResults.components) {
+        if (comparisonResults.success && comparisonResults.summary && comparisonResults.components) {
           setResults({
-            summary: parsedResults.summary,
-            components: parsedResults.components,
+            summary: comparisonResults.summary,
+            components: comparisonResults.components,
           });
-          // Clear localStorage after loading
-          localStorage.removeItem('comparisonResults');
+          // Clear store after loading to prevent stale data
+          clearComparisonResults();
         }
       } catch (error) {
         console.error('Failed to load comparison results:', error);
       }
     }
-  }, []);
+  }, [comparisonResults, clearComparisonResults]);
   
   // Load example data
   const loadExampleData = () => {
