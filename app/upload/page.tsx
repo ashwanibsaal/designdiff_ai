@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useGlobalStore } from '@/lib/store/globalStore';
 
 interface UploadResult {
   success: boolean;
@@ -50,6 +51,7 @@ interface ComparisonResult {
 
 export default function UploadPage() {
   const router = useRouter();
+  const { setComparisonResults, setUploadSession } = useGlobalStore();
   const [files, setFiles] = useState<FileList | null>(null);
   const [figmaUrl, setFigmaUrl] = useState('');
   const [uploadResult, setUploadResult] = useState<UploadResult | null>(null);
@@ -188,14 +190,14 @@ export default function UploadPage() {
 
       console.log('✓ Comparison complete:', compareData);
 
-      // Store comparison results in localStorage for the results page
-      localStorage.setItem('comparisonResults', JSON.stringify(compareData));
-      localStorage.setItem('uploadSession', JSON.stringify({
+      // Store comparison results in Zustand store for the results page
+      setComparisonResults(compareData);
+      setUploadSession({
         sessionId: uploadData.data.sessionId,
         figmaFileName: figmaData.data.summary.fileName,
         reactFileCount: uploadData.data.statistics.totalFiles,
         timestamp: new Date().toISOString(),
-      }));
+      });
 
       setProcessingStatus('Redirecting to results...');
       console.log('✓ All done! Redirecting to results page...');
