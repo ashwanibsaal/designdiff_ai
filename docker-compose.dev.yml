@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  # Development server with hot reload
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: designdiff_ai_dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      - NODE_ENV=development
+      - FIGMA_API_TOKEN=${FIGMA_API_TOKEN}
+      - FIGMA_FILE_ID=${FIGMA_FILE_ID}
+      - AI_API_KEY=${AI_API_KEY}
+      - AI_MODEL=${AI_MODEL:-gpt-4}
+      - AI_API_URL=${AI_API_URL}
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=redis://redis:6379
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+      - NEXTAUTH_URL=${NEXTAUTH_URL:-http://localhost:3000}
+      - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      - NEXT_PUBLIC_ENABLE_ANALYTICS=${NEXT_PUBLIC_ENABLE_ANALYTICS:-false}
+      - NEXT_PUBLIC_ENABLE_DEBUG=${NEXT_PUBLIC_ENABLE_DEBUG:-true}
+    depends_on:
+      - redis
+    networks:
+      - designdiff_network
+    command: npm run dev
+    stdin_open: true
+    tty: true
+
+  # Redis for development
+  redis:
+    image: redis:7-alpine
+    container_name: designdiff_ai_redis_dev
+    ports:
+      - "6379:6379"
+    networks:
+      - designdiff_network
+
+networks:
+  designdiff_network:
+    driver: bridge
+
